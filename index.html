@@ -1,416 +1,153 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>냥트리스 — Cat Tetris</title>
-<style>
-*{box-sizing:border-box;margin:0}
-:root{--ink:#4a3340;--pink:#ff5d8f}
-body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
- background:radial-gradient(circle at 20% 8%,#ffd9e8,#ffe9f3 45%,#d6ecff);
- display:flex;flex-direction:column;align-items:center;padding:22px 16px 30px}
-h1{font-size:46px;letter-spacing:-1px;text-shadow:0 4px 0 #fff,0 10px 24px rgba(230,120,170,.35)}
-h1 .paw{display:inline-block;animation:bob 2s infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
-.sub{margin:8px 0 20px;font-size:17px;opacity:.75}
-.layout{display:grid;grid-template-columns:280px 430px 280px;gap:24px;align-items:start;justify-content:center;width:100%;max-width:1090px;margin-inline:auto}
-.boardCol{display:flex;flex-direction:column;align-items:center;min-width:0}
-.col{display:flex;flex-direction:column;gap:22px;width:280px}
-.panel{background:rgba(255,255,255,.88);border:4px solid #fff;border-radius:24px;
- box-shadow:0 14px 34px rgba(230,120,170,.28);padding:18px;text-align:center}
-.panel h3{font-size:15px;letter-spacing:.18em;color:#c45d8a;margin-bottom:10px}
-.big{font-size:40px;font-weight:800;line-height:1.15}
-.bar{height:16px;background:#f3dbe6;border-radius:99px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff9ec6,#ffb703);transition:width .35s}
-canvas.mini{width:150px;height:105px}
-#board{width:min(430px,44vw);height:auto;background:#2b1e33;border:5px solid #fff;border-radius:20px;
- box-shadow:0 22px 48px rgba(80,30,60,.38),inset 0 0 0 2px #6d4a63;display:block}
-#board.hit{animation:hit .18s}
-@keyframes hit{25%{transform:translate(-7px,4px)}55%{transform:translate(7px,-4px)}80%{transform:translate(-4px,-3px)}}
-.stage{background:linear-gradient(#bfe8ff 0%,#d9f5ff 55%,#fff3d6 100%);border:5px solid #fff;border-radius:26px;
- padding:16px 12px 10px;text-align:center;box-shadow:0 14px 34px rgba(120,180,220,.35);position:relative;overflow:hidden}
-#catWrap{transition:transform .13s ease;position:relative;z-index:1;line-height:0}
-#catWrap.squash{transform:scale(1.24,.7) translateY(8px)}
-#catWrap.stretch{transform:scale(.84,1.2) translateY(-10px)}
-#catWrap.happy{animation:happy .55s ease}
-@keyframes happy{30%{transform:translateY(-16px) rotate(-5deg)}60%{transform:translateY(-7px) rotate(4deg)}}
-#catSvg{width:290px;max-width:88vw;height:auto}
-#tail{transform-box:view-box;transform-origin:76% 84%;animation:wag 2.6s ease-in-out infinite}
-@keyframes wag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
-.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.4s infinite}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-#catName{font-size:22px;font-weight:800;margin-top:6px;position:relative;z-index:1}
-#catMsg{min-height:26px;font-size:16px;color:#7a5a68;margin-top:4px;position:relative;z-index:1}
-.btnrow{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-button{cursor:pointer;border:0;border-radius:99px;padding:14px 26px;font-weight:800;font-size:18px;
- background:var(--pink);color:#fff;box-shadow:0 6px 0 #d63e74;transition:.08s;font-family:inherit}
-button:active{transform:translateY(5px);box-shadow:0 1px 0 #d63e74}
-button.ghost{background:#fff;color:#c45d8a;box-shadow:0 6px 0 #e3b9cb}
-kbd{background:#fff;border:1px solid #e8cddb;border-bottom-width:3px;border-radius:7px;padding:2px 8px;font-family:inherit;font-size:14px}
-.controls{font-size:15px;line-height:2.1;text-align:left}
-#combo{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(0);font-size:72px;font-weight:900;
- color:#ff5d8f;text-shadow:0 5px 0 #fff,0 12px 34px rgba(255,93,143,.6);pointer-events:none;z-index:9;text-align:center}
-#combo.pop{animation:pop .95s forwards}
-@keyframes pop{20%{transform:translate(-50%,-50%) scale(1.25) rotate(-4deg)}60%{transform:translate(-50%,-62%) scale(1)}100%{transform:translate(-50%,-95%) scale(.9);opacity:0}}
-#particles{position:fixed;inset:0;pointer-events:none;z-index:8}
-.shake{animation:shake .35s}
-@keyframes shake{20%{transform:translateX(-9px) rotate(-.6deg)}40%{transform:translateX(8px) rotate(.6deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-#overlay{position:fixed;inset:0;background:rgba(60,20,40,.55);display:none;place-items:center;z-index:10;padding:16px}
-#overlay.show{display:grid}
-.card{background:#fff7e8;border-radius:28px;padding:36px;text-align:center;box-shadow:0 22px 54px #0006;max-width:420px;width:100%}
-.card h2{font-size:34px;margin:10px 0}
-.card p{font-size:17px;line-height:1.5}
-@media(max-width:1080px){
-  .layout{grid-template-columns:minmax(0,430px)}
-  .boardCol{order:-1}
-  .col{width:100%}
-}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>냥이 테트리스 · Cat Tetris</title>
+<meta name="description" content="고양이 얼굴 블록으로 즐기는 큐트 테트리스. 한 줄이 지워지면 냥이들이 놀라서 펑! 하고 사라져요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
-
-<h1><span class="paw">🐾</span> 냥트리스</h1>
-<p class="sub">블록을 쌓아 고양이 <b>몽이</b>를 성장시키세요! · 5줄마다 레벨업 → 악세서리 획득</p>
-
-<div class="layout">
-  <div class="col">
-    <div class="panel"><h3>HOLD [C]</h3><canvas id="hold" class="mini" width="150" height="105"></canvas></div>
-    <div class="panel"><h3>🐱 몽이 성장도</h3>
-      <div style="font-size:20px;font-weight:800" id="growName">Lv.1 아기 냥이</div>
-      <div class="bar"><i id="growBar"></i></div>
-      <p style="margin-top:10px;font-size:14px;color:#7a5a68">리본 → 안경+스카프 → 왕관 → 망토 순으로 성장해요</p>
-    </div>
-    <div class="panel" style="text-align:left"><h3>조작법</h3>
-      <div class="controls">
-        <kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>↓</kbd> 소프트드롭<br>
-        <kbd>↑</kbd> / <kbd>X</kbd> 회전 · <kbd>Space</kbd> 하드드롭<br>
-        <kbd>C</kbd> 홀드 · <kbd>P</kbd> 일시정지 · <kbd>Enter</kbd> 시작
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-cat" id="brandCat" aria-hidden="true"></span>
+      <div class="brand-text">
+        <p class="eyebrow">CAT TETRIS</p>
+        <h1>냥이 테트리스</h1>
       </div>
     </div>
-  </div>
-
-  <div class="boardCol">
-    <canvas id="board" width="420" height="840"></canvas>
-    <div class="btnrow">
-      <button id="startBtn">▶ 시작</button>
-      <button class="ghost" id="pauseBtn">⏸ 일시정지</button>
-      <button class="ghost" id="soundBtn">🔊 소리 켜짐</button>
+    <div class="top-actions">
+      <a class="ghost-btn" href="cats.html" title="냥이 조각 도감">냥이 도감</a>
+      <button class="icon-btn" id="btnSound" type="button" aria-label="소리 켜기/끄기" title="소리 (M)"></button>
+      <button class="icon-btn" id="btnPause" type="button" aria-label="일시정지" title="일시정지 (P)"></button>
     </div>
-  </div>
+  </header>
 
-  <div class="col">
-    <div class="stage">
-      <div id="catWrap">
-        <!-- ===== SVG 고양이 몽이 (320x300) ===== -->
-        <svg id="catSvg" viewBox="0 0 320 300" role="img" aria-label="고양이 몽이">
-          <defs>
-            <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#ffe3c2"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="160" cy="282" rx="128" ry="17" fill="#8fd08a"/>
-          <ellipse cx="160" cy="279" rx="104" ry="13" fill="#a8e09b"/>
-          <g id="accCape" style="display:none">
-            <path d="M96 196 Q160 224 224 196 L238 276 Q160 298 82 276 Z" fill="#7c5cff" stroke="#4a2fb8" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M112 214 Q160 232 208 214" fill="none" stroke="#9d84ff" stroke-width="4" stroke-linecap="round"/>
-            <path d="M160 244 l7 13 -14 0 z" fill="#ffd93d" stroke="#e0a800" stroke-width="2.5"/>
-          </g>
-          <path id="tail" d="M238 232 Q292 218 284 158 Q280 132 258 130" fill="none" stroke="#ffdfae" stroke-width="22" stroke-linecap="round"/>
-          <path d="M284 156 Q281 133 260 130" fill="none" stroke="#fff8ec" stroke-width="22" stroke-linecap="round"/>
-          <ellipse cx="160" cy="238" rx="80" ry="54" fill="url(#fur)" stroke="#e8b07a" stroke-width="4"/>
-          <ellipse cx="160" cy="250" rx="46" ry="32" fill="#fffdf7"/>
-          <ellipse cx="128" cy="284" rx="17" ry="10" fill="url(#fur)" stroke="#e8b07a" stroke-width="3"/>
-          <ellipse cx="192" cy="284" rx="17" ry="10" fill="url(#fur)" stroke="#e8b07a" stroke-width="3"/>
-          <g id="accScarf" style="display:none">
-            <path d="M100 178 Q160 206 220 178 L212 200 Q160 224 108 200 Z" fill="#ffb703" stroke="#d99300" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M204 196 L228 244 Q232 258 218 256 L202 208 Z" fill="#ffb703" stroke="#d99300" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M204 208 l16 10 M206 224 l13 8" stroke="#e09b00" stroke-width="3.5" stroke-linecap="round"/>
-          </g>
-          <g>
-            <path d="M96 62 L78 6 L138 32 Z" fill="#ffdfae" stroke="#e8b07a" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M224 62 L242 6 L182 32 Z" fill="#ffdfae" stroke="#e8b07a" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M102 52 L92 20 L124 34 Z" fill="#ffb6d1"/>
-            <path d="M218 52 L228 20 L196 34 Z" fill="#ffb6d1"/>
-            <circle cx="160" cy="122" r="84" fill="url(#fur)" stroke="#e8b07a" stroke-width="4"/>
-            <path d="M138 48 l4 16 M160 44 l0 17 M182 48 l-4 16" stroke="#d98a4a" stroke-width="6" stroke-linecap="round"/>
-            <ellipse cx="96" cy="146" rx="14" ry="9" fill="#ffc2d9" opacity=".85"/>
-            <ellipse cx="224" cy="146" rx="14" ry="9" fill="#ffc2d9" opacity=".85"/>
-            <g class="eye"><circle cx="126" cy="122" r="9" fill="#3a2430"/><circle cx="129.5" cy="118.5" r="3.2" fill="#fff"/></g>
-            <g class="eye"><circle cx="194" cy="122" r="9" fill="#3a2430"/><circle cx="197.5" cy="118.5" r="3.2" fill="#fff"/></g>
-            <path d="M150 140 h20 l-10 11 z" fill="#ff8fab" stroke="#e05d84" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M160 151 q-5 9 -16 7 M160 151 q5 9 16 7" stroke="#c46b82" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <path d="M62 130 h24 M64 148 l23 -4 M258 130 h-24 M256 148 l-23 -4" stroke="#cbb9a6" stroke-width="3" stroke-linecap="round"/>
-          </g>
-          <g id="accGlasses" style="display:none">
-            <circle cx="126" cy="122" r="20" fill="rgba(190,235,255,.28)" stroke="#4a3340" stroke-width="4"/>
-            <circle cx="194" cy="122" r="20" fill="rgba(190,235,255,.28)" stroke="#4a3340" stroke-width="4"/>
-            <path d="M146 122 h28 M106 118 L84 110 M214 118 l22 -8" stroke="#4a3340" stroke-width="4" stroke-linecap="round"/>
-          </g>
-          <g id="accBow" style="display:none">
-            <path d="M240 34 L212 18 v32 z" fill="#ff5d8f" stroke="#d63e74" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M240 34 L268 18 v32 z" fill="#ff5d8f" stroke="#d63e74" stroke-width="3" stroke-linejoin="round"/>
-            <circle cx="240" cy="34" r="8" fill="#ff8fab" stroke="#d63e74" stroke-width="3"/>
-          </g>
-          <g id="accCrown" style="display:none">
-            <path d="M126 48 L134 12 L150 36 L160 8 L170 36 L186 12 L194 48 Z" fill="#ffd93d" stroke="#e0a800" stroke-width="4" stroke-linejoin="round"/>
-            <circle cx="160" cy="38" r="6" fill="#ff5d8f" stroke="#fff" stroke-width="2"/>
-            <circle cx="140" cy="42" r="4" fill="#00c2ff"/><circle cx="180" cy="42" r="4" fill="#3ddc84"/>
-          </g>
-        </svg>
+  <main class="stage">
+    <aside class="panel panel-left">
+      <section class="card hold-card">
+        <div class="card-head">
+          <h2>HOLD</h2>
+          <kbd>C</kbd>
+        </div>
+        <div class="preview hold-preview" id="holdPreview"></div>
+      </section>
+
+      <section class="card help-card">
+        <div class="card-head">
+          <h2>조작법</h2>
+        </div>
+        <ul class="keys">
+          <li><span><kbd>←</kbd><kbd>→</kbd></span><em>좌우 이동</em></li>
+          <li><span><kbd>↓</kbd></span><em>소프트 드롭</em></li>
+          <li><span><kbd>↑</kbd><kbd>X</kbd></span><em>시계 방향 회전</em></li>
+          <li><span><kbd>Z</kbd></span><em>반시계 회전</em></li>
+          <li><span><kbd>Space</kbd></span><em>하드 드롭</em></li>
+          <li><span><kbd>C</kbd></span><em>홀드</em></li>
+          <li><span><kbd>P</kbd></span><em>일시정지</em></li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="board-col">
+      <div class="board-shell">
+        <canvas id="board" width="800" height="1600" role="img" aria-label="냥이 테트리스 게임 보드"></canvas>
+
+        <div class="overlay" id="overlayStart">
+          <div class="overlay-inner">
+            <div class="hero-cat" id="heroCat" aria-hidden="true"></div>
+            <p class="ov-eyebrow">CAT TETRIS</p>
+            <h2>냥이 테트리스</h2>
+            <p class="ov-desc">고양이 얼굴 블록을 쌓아<br>한 줄을 가득 채워 주세요!</p>
+            <button class="cta" id="btnStart" type="button">냥! 시작하기</button>
+            <p class="ov-hint">Enter 키로도 시작할 수 있어요</p>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlayPause" hidden>
+          <div class="overlay-inner">
+            <div class="hero-cat" id="pauseCat" aria-hidden="true"></div>
+            <p class="ov-eyebrow">PAUSED</p>
+            <h2>잠깐 낮잠 자는 중…</h2>
+            <p class="ov-desc">냥이들이 눈을 감고 쉬고 있어요.</p>
+            <button class="cta" id="btnResume" type="button">계속하기</button>
+            <p class="ov-hint">P 또는 Enter 키로 계속</p>
+          </div>
+        </div>
+
+        <div class="overlay overlay-over" id="overlayOver" hidden>
+          <div class="overlay-inner">
+            <div class="hero-cat" id="overCat" aria-hidden="true"></div>
+            <p class="ov-eyebrow">GAME OVER</p>
+            <h2>냥… 게임 오버</h2>
+            <div class="result">
+              <span>이번 판 점수</span>
+              <b class="result-score" id="finalScore">0</b>
+              <span class="new-best" id="newBest" hidden>신기록 달성!</span>
+            </div>
+            <p class="ov-desc">최고 <b id="finalBest">0</b>점 · 지운 줄 <b id="finalLines">0</b>줄</p>
+            <button class="cta" id="btnAgain" type="button">한 판 더 냥!</button>
+            <p class="ov-hint">Enter 또는 R 키로 다시 시작</p>
+          </div>
+        </div>
       </div>
-      <div id="catName">Lv.1 아기 냥이</div>
-      <div id="catMsg">“냥! 같이 놀자냥~”</div>
-    </div>
 
-    <div class="panel"><h3>SCORE</h3><div class="big" id="score">0</div>
-      <h3 style="margin-top:14px">LEVEL · LINES</h3><div class="big"><span id="level">1</span> · <span id="lines">0</span></div>
-    </div>
+      <div class="touch-controls" aria-label="터치 조작">
+        <button type="button" class="tbtn" data-act="left" aria-label="왼쪽 이동">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="tbtn" data-act="ccw" aria-label="반시계 회전"><span class="glyph">↺</span></button>
+        <button type="button" class="tbtn" data-act="down" aria-label="소프트 드롭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="tbtn" data-act="cw" aria-label="시계 방향 회전"><span class="glyph">↻</span></button>
+        <button type="button" class="tbtn" data-act="right" aria-label="오른쪽 이동">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="tbtn tbtn-wide" data-act="hard" aria-label="하드 드롭">쾅!</button>
+        <button type="button" class="tbtn tbtn-wide" data-act="hold" aria-label="홀드">HOLD</button>
+      </div>
+    </section>
 
-    <div class="panel"><h3>NEXT</h3><canvas id="next" class="mini" width="150" height="105"></canvas></div>
-  </div>
+    <aside class="panel panel-right">
+      <section class="card next-card">
+        <div class="card-head">
+          <h2>NEXT</h2>
+        </div>
+        <div class="preview next-preview" id="nextPreview"></div>
+      </section>
+
+      <section class="card stats-card">
+        <div class="stat stat-score">
+          <span>SCORE</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span>LEVEL</span><strong id="level">1</strong></div>
+          <div class="stat"><span>LINES</span><strong id="lines">0</strong></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span>COMBO</span><strong id="combo">-</strong></div>
+          <div class="stat"><span>BEST</span><strong id="best">0</strong></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>한 줄이 차면 냥이들이 놀라서 펑! 하고 사라져요.</span>
+    <a href="cats.html">냥이 조각 도감 보기 →</a>
+    <span class="credit">냥 소리(사람 목소리): <a href="https://bigsoundbank.com/cat-meow-made-with-mouth-s0926.html" target="_blank" rel="noopener">BigSoundBank</a> · <a href="https://opengameart.org/content/kitten-mew" target="_blank" rel="noopener">OpenGameArt</a> (CC0)</span>
+  </footer>
 </div>
 
-<div id="combo"></div>
-<canvas id="particles"></canvas>
-
-<div id="overlay"><div class="card">
-  <div style="font-size:60px">🏆</div><h2>게임 오버!</h2>
-  <p>몽이가 졸려서 잠들었어요…<br>다시 깨워줄래요?</p>
-  <p style="margin:14px 0;font-weight:800;font-size:20px" id="finalScore"></p>
-  <button id="restartBtn">🔄 다시 하기</button>
-</div></div>
-
-<script>
-'use strict';
-const COLS=10, ROWS=20, CELL=42;
-const board=document.getElementById('board'), ctx=board.getContext('2d');
-const $=id=>document.getElementById(id);
-const SHAPES={
-  I:{m:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],c:'#00d4ff'},
-  J:{m:[[1,0,0],[1,1,1],[0,0,0]],c:'#5b6cff'},
-  L:{m:[[0,0,1],[1,1,1],[0,0,0]],c:'#ff8a2a'},
-  O:{m:[[1,1],[1,1]],c:'#ffd93d'},
-  S:{m:[[0,1,1],[1,1,0],[0,0,0]],c:'#3ddc84'},
-  T:{m:[[0,1,0],[1,1,1],[0,0,0]],c:'#ff5d8f'},
-  Z:{m:[[1,1,0],[0,1,1],[0,0,0]],c:'#ff4d6d'}};
-const NAMES={1:'아기 냥이',2:'리본 쓴 냥이',3:'안경+스카프 냥이',4:'냥 왕 👑',5:'전설의 고양이 영웅'};
-const MSGS={1:'“냥! 같이 놀자냥~”',2:'“리본 받았냥! 더 예뻐졌지?”',3:'“안경 낀 냥이는 똑똑해 보이쟎아.”',4:'“왕관이야냥! 이제 내가 왕이다냥!”',5:'“전설의 고양이 영웅, 몽이! 🔥”'};
-const SPEEDS=[900,780,650,540,450,380,320,270,220,180];
-
-let grid=[], piece=null, upNext=null, holdType=null, canHold=true;
-let score=0, lines=0, level=1, comboN=0;
-let running=false, paused=false, soundOn=true;
-let lastTick=0, bag=[];
-
-function emptyGrid(){return Array.from({length:ROWS},()=>Array(COLS).fill(null));}
-function drawBag(){bag=Object.keys(SHAPES); for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
-function nextType(){ if(bag.length<3) drawBag(); return bag.shift(); }
-function makePiece(type){ return {type, x: type==='I'?3:4, y:-1, matrix: SHAPES[type].m}; }
-
-let AC=null;
-function beep(freq,dur=.08,type='square',vol=.12){
-  if(!soundOn) return;
-  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=freq;
-    g.gain.setValueAtTime(vol,AC.currentTime); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
-    o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+dur);}catch(e){}
-}
-const meow=()=>{beep(720,.12,'sine',.18); setTimeout(()=>beep(480,.16,'sine',.16),90);};
-
-function cells(p){const out=[]; p.matrix.forEach((r,j)=>r.forEach((v,i)=>{if(v) out.push([p.x+i,p.y+j]);})); return out;}
-function fits(p,dx=0,dy=0){return cells({x:p.x+dx,y:p.y+dy,matrix:p.matrix}).every(([x,y])=>x>=0&&x<COLS&&y<ROWS&&(y<0||!grid[y][x]));}
-function rotate(p){const m=p.matrix[0].map((_,i)=>p.matrix.map(r=>r[i]).reverse()); for(const dx of [0,-1,1,-2,2]){ if(fits({x:p.x+dx,y:p.y,matrix:m})) return {matrix:m,x:p.x+dx}; } return p;}
-
-function spawn(){
-  piece=makePiece(upNext); upNext=nextType();
-  drawMini($('next'),upNext);
-  if(!fits(piece)) gameOver();
-}
-function stepDown(){ if(fits(piece,0,1)) piece.y++; else lockPiece(); }
-function clearLines(){
-  let n=0;
-  for(let y=ROWS-1;y>=0;y--){
-    if(grid[y].every(v=>v)){ burst(y); grid.splice(y,1); grid.unshift(Array(COLS).fill(null)); n++; y++; }
-  }
-  return n;
-}
-function lockPiece(){
-  cells(piece).forEach(([x,y])=>{ if(y>=0) grid[y][x]=piece.type; });
-  catSquash(); beep(160,.06,'square',.09);
-  const n=clearLines();
-  if(n>0){
-    comboN++;
-    score += [0,100,300,500,800][n]*level;
-    lines += n;
-    showCombo(n,comboN); meow();
-    $('board').classList.remove('hit'); void $('board').offsetWidth; $('board').classList.add('hit');
-    const nl=Math.min(10, 1+Math.floor(lines/5));
-    if(nl!==level){ level=nl; updateCat(); beep(523,.12); setTimeout(()=>beep(659,.12),110); setTimeout(()=>beep(784,.2),220); }
-  } else comboN=0;
-  updateUI(); canHold=true; spawn();
-}
-
-function setAcc(id,on){ $(id).style.display = on ? '' : 'none'; }
-function updateCat(){
-  const nm=`Lv.${level} ${NAMES[Math.min(level,5)]}`;
-  $('catName').textContent=nm; $('growName').textContent=nm;
-  $('catMsg').textContent=MSGS[Math.min(level,5)];
-  setAcc('accBow',    level===2||level===3);
-  setAcc('accGlasses',level>=3);
-  setAcc('accScarf',  level>=3);
-  setAcc('accCrown',  level>=4);
-  setAcc('accCape',   level>=5);
-}
-function catSquash(){const w=$('catWrap'); w.classList.remove('squash','stretch'); void w.offsetWidth; w.classList.add('squash'); setTimeout(()=>w.classList.remove('squash'),150);}
-function catHappy(){const w=$('catWrap'); w.classList.remove('happy'); void w.offsetWidth; w.classList.add('happy');}
-
-const pCan=$('particles'), pCtx=pCan.getContext('2d');
-function sizeParticles(){pCan.width=innerWidth; pCan.height=innerHeight;} addEventListener('resize',sizeParticles); sizeParticles();
-let particles=[];
-const PCOLORS=['#ff5d8f','#ffd93d','#00d4ff','#3ddc84','#ff8a2a'];
-function burst(row){
-  const r=board.getBoundingClientRect(), scaleY=r.height/840, scaleX=r.width/420;
-  for(let i=0;i<40 && particles.length<300;i++){
-    const a=Math.random()*Math.PI*2, sp=(2.5+Math.random()*6)*scaleX;
-    particles.push({x:r.left + (Math.random()*COLS+.5)*CELL*scaleX,
-      y:r.top + (row+.5)*CELL*scaleY,
-      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-1.2,
-      life:0, max:34+Math.random()*22, size:(3.5+Math.random()*4)*scaleX,
-      color:PCOLORS[i%PCOLORS.length], shape:Math.random()<.5?'circle':'rect'});
-  }
-}
-function drawParticles(){
-  pCtx.clearRect(0,0,pCan.width,pCan.height);
-  if(!particles.length) return;
-  particles=particles.filter(p=>p.life<p.max);
-  for(const p of particles){
-    p.life++; p.x+=p.vx; p.y+=p.vy; p.vy+=.22; p.vx*=.985;
-    pCtx.globalAlpha=Math.max(0,1-p.life/p.max);
-    pCtx.fillStyle=p.color;
-    if(p.shape==='circle'){ pCtx.beginPath(); pCtx.arc(p.x,p.y,p.size*(1-p.life/p.max*.4),0,7); pCtx.fill(); }
-    else { const s=p.size*2; pCtx.save(); pCtx.translate(p.x,p.y); pCtx.rotate(p.life*.25); pCtx.fillRect(-s/2,-s/2,s,s); pCtx.restore(); }
-  }
-  pCtx.globalAlpha=1;
-}
-function showCombo(n,cb){
-  const el=$('combo');
-  el.textContent = (n>=4?'💥 TETRIS!!':n===3?'🔥 TRIPLE!':n===2?'✨ DOUBLE!':'💫 LINE!') + (cb>1?`   COMBO x${cb} 🐱`:'');
-  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-  clearTimeout(showCombo._t); showCombo._t=setTimeout(()=>el.classList.remove('pop'),960);
-  document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
-  setTimeout(()=>document.body.classList.remove('shake'),380);
-  catHappy();
-}
-
-function drawCell(g,x,y,color,alpha=1){
-  g.globalAlpha=alpha;
-  const px=x*CELL, py=y*CELL, grad=g.createLinearGradient(px,py,px,py+CELL);
-  grad.addColorStop(0,'#ffffffb0'); grad.addColorStop(.28,color); grad.addColorStop(1,'#00000030');
-  g.fillStyle=grad; g.beginPath(); g.roundRect(px+2,py+2,CELL-4,CELL-4,8); g.fill();
-  g.strokeStyle='#ffffff90'; g.lineWidth=1.5; g.stroke();
-  g.globalAlpha=1;
-}
-function draw(){
-  ctx.clearRect(0,0,420,840);
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    if((x+y)%2===0){ctx.fillStyle='rgba(255,255,255,.035)'; ctx.fillRect(x*CELL,y*CELL,CELL,CELL);}
-  }
-  grid.forEach((row,y)=>row.forEach((v,x)=>{ if(v) drawCell(ctx,x,y,SHAPES[v].c); }));
-  if(piece && running && !paused){
-    let gy=piece.y; while(fits({...piece,y:gy+1})) gy++;
-    cells({...piece,y:gy}).forEach(([x,y])=>{ if(y>=0){ ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.roundRect(x*CELL+3,y*CELL+3,CELL-6,CELL-6,8); ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.6; ctx.stroke(); ctx.setLineDash([]);} });
-    cells(piece).forEach(([x,y])=>{ if(y>=0) drawCell(ctx,x,y,SHAPES[piece.type].c); });
-  }
-}
-function drawMini(canvas,type){
-  const g=canvas.getContext('2d'); g.clearRect(0,0,150,105);
-  if(!type) return;
-  const m=SHAPES[type].m, s=24, ox=75-(m[0].length*s)/2, oy=52-(m.length*s)/2;
-  m.forEach((r,j)=>r.forEach((v,i)=>{ if(v){ g.fillStyle=SHAPES[type].c; g.beginPath(); g.roundRect(ox+i*s+2,oy+j*s+2,s-4,s-4,6); g.fill(); g.strokeStyle='#ffffff90'; g.stroke(); } }));
-}
-function updateUI(){
-  $('score').textContent=score.toLocaleString();
-  $('level').textContent=level; $('lines').textContent=lines;
-  $('growBar').style.width=((lines%5)/5*100)+'%';
-}
-
-function start(){
-  grid=emptyGrid(); score=0; lines=0; level=1; comboN=0;
-  holdType=null; canHold=true; bag=[];
-  upNext=nextType();
-  $('overlay').classList.remove('show');
-  updateUI(); updateCat();
-  running=true; paused=false; lastTick=0;
-  $('pauseBtn').textContent='⏸ 일시정지';
-  spawn(); drawMini($('hold'),null); meow();
-}
-function togglePause(){
-  if(!running) return;
-  paused=!paused; $('pauseBtn').textContent=paused?'▶ 계속':'⏸ 일시정지';
-}
-function gameOver(){
-  running=false;
-  $('finalScore').textContent=`점수 ${score} · 레벨 ${level} · 라인 ${lines}`;
-  $('overlay').classList.add('show'); meow();
-}
-
-$('startBtn').addEventListener('click', start);
-$('restartBtn').addEventListener('click', start);
-$('pauseBtn').addEventListener('click', togglePause);
-$('soundBtn').addEventListener('click', e=>{ soundOn=!soundOn; e.currentTarget.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'; });
-
-document.addEventListener('keydown',e=>{
-  if(!running){ if(e.key==='Enter') start(); return; }
-  const k=e.key;
-  if(k==='p'||k==='P'){ togglePause(); return; }
-  if(paused) return;
-  if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(k)) e.preventDefault();
-  if(k==='ArrowLeft' && fits(piece,-1)) piece.x--;
-  else if(k==='ArrowRight' && fits(piece,1)) piece.x++;
-  else if(k==='ArrowDown'){ if(fits(piece,0,1)){ piece.y++; score+=1; updateUI(); } }
-  else if(k==='ArrowUp'||k==='x'||k==='X'){ const r=rotate(piece); piece.matrix=r.matrix; piece.x=r.x; beep(300,.04,'square',.06); }
-  else if(k===' '){
-    $('catWrap').classList.add('stretch'); setTimeout(()=>$('catWrap').classList.remove('stretch'),160);
-    while(fits(piece,0,1)) piece.y++;
-    score+=20; updateUI(); beep(120,.12,'sawtooth',.14); lockPiece();
-  }
-  else if(k==='c'||k==='C'){
-    if(!canHold) return;
-    const old=holdType; holdType=piece.type;
-    drawMini($('hold'),holdType);
-    piece = old ? makePiece(old) : makePiece(upNext);
-    if(!old){ upNext=nextType(); drawMini($('next'),upNext); }
-    canHold=false;
-  }
-});
-
-(function loop(t){
-  requestAnimationFrame(loop);
-  if(running && !paused){
-    if(!lastTick) lastTick=t;
-    else if(t-lastTick >= SPEEDS[level-1]){ stepDown(); lastTick=t; }
-  }
-  draw();
-  drawParticles();
-})(0);
-
-grid=emptyGrid(); updateUI(); updateCat();
-
-window.__t={
-  get running(){return running}, get paused(){return paused},
-  get piece(){return piece?{type:piece.type,x:piece.x,y:piece.y}:null},
-  get score(){return score}, get lines(){return lines}, get level(){return level},
-  start, setLevel(n){ lines=(n-1)*5; level=n; updateUI(); updateCat(); },
-  fillBottomAndClear(){ grid[ROWS-1]=Array(COLS).fill('T'); const n=clearLines(); updateUI(); return n; },
-  accVisible(id){ return $(id).style.display!=='none'; },
-  get particleCount(){return particles.length},
-  get layoutRects(){
-    const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width)}};
-    return {left:r('.col'), board:r('#board'), right:r('.layout .col:nth-child(3)')};
-  }
-};
-</script>
+<script src="cats.js"></script>
+<script src="game-core.js"></script>
+<script src="meow-clips.js"></script>
+<script src="game.js"></script>
 </body>
 </html>

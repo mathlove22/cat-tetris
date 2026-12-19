@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>냥이 조각 도감 · 냥이 테트리스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cats.css">
+</head>
+<body>
+<div class="page">
+  <header class="g-header">
+    <div class="brand">
+      <span class="brand-cat" id="brandCat"></span>
+      <div class="brand-text">
+        <p class="eyebrow">CAT TETRIS · BLOCK SHEET</p>
+        <h1>냥이 조각 도감</h1>
+      </div>
+    </div>
+    <a class="play-btn" href="index.html">게임하러 가기 <span aria-hidden="true">→</span></a>
+  </header>
+
+  <main>
+    <section class="intro-card">
+      <div class="intro-strip" id="introStrip" aria-hidden="true"></div>
+      <div class="intro-text">
+        <h2>한 칸에 냥이 한 마리!</h2>
+        <p>냥이 얼굴 하나가 블록 한 칸이에요. 한 줄이 가득 차면 냥이들이 <b>눈을 동그랗게 뜨고</b> 놀라다가, <b>펑!</b> 하고 별이 되며 사라진답니다.</p>
+        <p class="hint">아래 냥이들을 클릭하면 표정이 바뀌어요.</p>
+      </div>
+    </section>
+
+    <section class="g-section">
+      <div class="sec-head">
+        <h2><span class="num">01</span> 냥이 조각 7종</h2>
+        <p>7가지 블록마다 서로 다른 냥이가 배정되어 있어요.</p>
+      </div>
+      <div class="breed-grid" id="breedGrid"></div>
+    </section>
+
+    <section class="g-section">
+      <div class="sec-head">
+        <h2><span class="num">02</span> 표정 도감</h2>
+        <p>한 줄이 지워질 때는 <b>놀람!</b> → <b>반짝</b> 순서로 변신해요. 칸을 눌러 표정을 바꿔 보세요.</p>
+      </div>
+      <div class="expr-scroll">
+        <div class="expr-board" id="exprBoard"></div>
+      </div>
+    </section>
+
+    <section class="g-section">
+      <div class="sec-head">
+        <h2><span class="num">03</span> 조각 미리보기</h2>
+        <p>조각을 클릭하면 냥이 4마리의 표정이 한꺼번에 바뀌어요.</p>
+      </div>
+      <div class="piece-gallery" id="pieceGallery"></div>
+    </section>
+  </main>
+
+  <footer class="g-footer">
+    <span>모든 냥이는 코드로 그린 SVG예요.</span>
+    <a href="index.html">냥이 테트리스 플레이하기 →</a>
+  </footer>
+</div>
+<script src="cats.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>
