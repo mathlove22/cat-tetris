@@ -131,6 +131,50 @@ test('four clockwise rotations return to the starting spot', () => {
   }
 });
 
+// Regression: Z rot 2/3 used to be a mirrored/broken shape, so the pink
+// persian piece looked mangled when rotated twice.
+test('Z piece rotation states are exact clockwise rotations (not mirrors)', () => {
+  const Z = GameCore.SHAPES.Z;
+  const expected = [
+    [[0, 0], [1, 0], [1, 1], [2, 1]],
+    [[2, 0], [1, 1], [2, 1], [1, 2]],
+    [[0, 1], [1, 1], [1, 2], [2, 2]],
+    [[1, 0], [0, 1], [1, 1], [0, 2]]
+  ];
+  for (let rot = 0; rot < 4; rot++) {
+    assert.deepStrictEqual(Z[rot].slice().sort().map(String).sort(), expected[rot].slice().map(String).sort(), 'Z rot ' + rot);
+  }
+  // Z must stay chiral: its 180° state can never equal S's 180° state.
+  assert.notDeepStrictEqual(JSON.stringify(GameCore.SHAPES.Z[2]), JSON.stringify(GameCore.SHAPES.S[2]));
+});
+
+test('every rotation state is 4-connected and equals rotating the previous state CW', () => {
+  for (const t of ['I', 'T', 'S', 'Z', 'J', 'L']) {
+    const states = GameCore.SHAPES[t];
+    for (let rot = 0; rot < 4; rot++) {
+      const cells = states[rot];
+      // connectivity: BFS over 4-neighbours must reach all 4 cells
+      const key = c => c[0] + ',' + c[1];
+      const seen = new Set([key(cells[0])]);
+      const stack = [cells[0]];
+      while (stack.length) {
+        const [x, y] = stack.pop();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const n = [x + dx, y + dy];
+          if (!seen.has(key(n)) && cells.some(c => c[0] === n[0] && c[1] === n[1])) { seen.add(key(n)); stack.push(n); }
+        }
+      }
+      assert.strictEqual(seen.size, 4, t + ' rot ' + rot + ' disconnected');
+      // next state must be the clockwise rotation of this one
+      const next = states[(rot + 1) % 4];
+      // generic CW on NxN grid: (x, y) -> (N-1-y, x)
+      const n = t === 'I' ? 4 : 3;
+      const expect = cells.map(([x, y]) => [n - 1 - y, x]).map(key).sort();
+      assert.deepStrictEqual(next.map(key).sort(), expect, t + ' rot ' + rot + ' -> ' + ((rot + 1) % 4));
+    }
+  }
+});
+
 test('gravity step does not add score, soft drop adds 1 per cell', () => {
   const core = new GameCore(seeded(8));
   core.active = { type: 'O', rot: 0, x: 4, y: 0 };
